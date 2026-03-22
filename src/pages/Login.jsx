@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import axios from "axios";
+import API from "../services/api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -15,51 +15,42 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const res = await axios.post(
-        "http://localhost:4000/api/user/login",
-        {
-          email,
-          password,
-        }
-      );
-
-      setLoading(false);
+      const res = await API.post("/user/login", {
+        email,
+        password,
+      });
 
       if (res.data.success) {
         localStorage.setItem("token", res.data.token);
         alert("Login successful");
-
         navigate("/dashboard");
       } else {
         alert(res.data.message);
       }
     } catch (error) {
-      setLoading(false);
       alert("Login failed");
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-white flex">
-      
-      {/* Left Side */}
       <div className="hidden lg:flex lg:w-1/2 bg-black text-white items-center justify-center p-12">
         <div className="max-w-md">
           <h2 className="text-4xl font-bold mb-4">
             Welcome back to GolfGives
           </h2>
           <p className="text-lg text-white/70 leading-relaxed">
-            Check your scores, track your impact, and see if you've won this month's draw.
+            Check your scores, track your impact, and see if you've won this
+            month's draw.
           </p>
         </div>
       </div>
 
-      {/* Right Side */}
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-sm">
-
-          {/* Back */}
           <Link
             to="/"
             className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-black mb-8"
@@ -67,17 +58,13 @@ export default function Login() {
             <ArrowLeft size={14} /> Back to home
           </Link>
 
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Log in
-          </h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Log in</h1>
 
           <p className="text-gray-500 mb-8">
             Enter your credentials to continue
           </p>
 
-          {/* Form */}
           <form onSubmit={handleLogin} className="space-y-4">
-            
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Email

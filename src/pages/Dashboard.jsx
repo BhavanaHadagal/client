@@ -9,9 +9,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import axios from "axios";
-
-const API_URL = "http://localhost:4000/api";
+import API from "../services/api";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -24,28 +22,24 @@ export default function Dashboard() {
   );
   const [loading, setLoading] = useState(true);
 
-  const token = localStorage.getItem("token");
-
   useEffect(() => {
+    const token = localStorage.getItem("token");
+
     if (!token) {
       navigate("/login");
       return;
     }
 
     fetchDashboardData();
-  }, [navigate, token]);
+  }, [navigate]);
 
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
 
       const [scoresRes, subscriptionRes] = await Promise.all([
-        axios.get(`${API_URL}/score/my`, {
-          headers: { token },
-        }),
-        axios.get(`${API_URL}/subscription/my`, {
-          headers: { token },
-        }),
+        API.get("/score/my"),
+        API.get("/subscription/my"),
       ]);
 
       if (scoresRes.data.success) {
@@ -77,16 +71,10 @@ export default function Dashboard() {
     }
 
     try {
-      const res = await axios.post(
-        `${API_URL}/score/add`,
-        {
-          score: val,
-          date: newDate,
-        },
-        {
-          headers: { token },
-        }
-      );
+      const res = await API.post("/score/add", {
+        score: val,
+        date: newDate,
+      });
 
       if (res.data.success) {
         setNewScore("");

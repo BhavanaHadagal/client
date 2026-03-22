@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import axios from "axios";
+import API from "../services/api";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -16,13 +16,11 @@ export default function Signup() {
     setLoading(true);
 
     try {
-      const res = await axios.post("http://localhost:4000/api/user/register", {
+      const res = await API.post("/user/register", {
         name: fullName,
         email,
         password,
       });
-
-      setLoading(false);
 
       if (res.data.success) {
         alert("Account created successfully");
@@ -31,9 +29,10 @@ export default function Signup() {
         alert(res.data.message);
       }
     } catch (error) {
-      setLoading(false);
       alert("Signup failed");
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
